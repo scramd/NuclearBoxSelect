@@ -1,6 +1,6 @@
 # Game-update checks
 
-A build verifies direct API references. Static member/IL checks verify named targets and patterns. Neither verifies Harmony application, event order, prefabs, device input or gameplay. This fork has no in-game verification on 0.34.6.
+A build verifies direct API references. Static member/IL checks verify named targets and patterns. Check Harmony application, event order, prefabs, device input and gameplay in the client.
 
 ## Inspect and build
 

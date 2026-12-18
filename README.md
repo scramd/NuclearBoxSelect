@@ -49,7 +49,7 @@ The mod also repairs three things in the stock game that selection runs into:
 
 ## Install
 
-There is no release yet. This fork is in development. To try it, [build it](#build) and put `NuclearBoxSelect.dll` into `Nuclear Option/BepInEx/plugins/NuclearBoxSelect/`. You need BepInEx 5 (x64).
+For Nuclear Option 0.35, install BepInEx 5 (x64). Download [NuclearBoxSelect.zip](https://github.com/scramd/NuclearBoxSelect/releases/download/v0.5.0/NuclearBoxSelect.zip) and extract the `NuclearBoxSelect` folder into `Nuclear Option/BepInEx/plugins/`.
 
 Remove the original mod and builds of this fork before 0.4.0 (`com.kerbiter.mapmouseselect`, folder `MapMouseSelect`). While one of them is installed, this mod does not load.
 
@@ -70,7 +70,7 @@ This mod is a fork of **Map Mouse Select (& more)** by **Kerbiter** ([Metadorius
 
 The fork started on 2026-11-10 with these changes:
 
-- It builds for game version 0.34.6. The original no longer builds for the current game.
+- The fork first targeted 0.34.6. Version 0.5.0 targets 0.35 and leaves the Target List filter buttons as the game supplies them.
 - Features that are not about selecting on the map are gone: the frame rate limit for an unfocused game, the key to leave a parked aircraft, icons for destroyed buildings, the three extra target keys, the "stick" way to scroll the map, the move cursor, and the camera wheel fix.
 - The map is dragged with the right button, and a right click keeps its stock order. The original used the middle button and moved the camera jump to a double left click.
 - Since 0.4.0 it has its own name and plugin ID (`com.scramd.nuclearboxselect`), so it can sit in the mod registry beside the original.
