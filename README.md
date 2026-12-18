@@ -1,3 +1,5 @@
+<img src="docs/media/box-select.png" alt="Nuclear Box Select" width="96" height="96">
+
 # Nuclear Box Select
 
 A client mod for Nuclear Option. Drag a box on the map to pick your targets.
