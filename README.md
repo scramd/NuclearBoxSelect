@@ -31,7 +31,9 @@ A box picks the same units a click could pick:
 - A weapon takes at most 128 targets.
 - A plain box with no units in it clears your targets.
 
-The Target List pane and its filter buttons stay exactly as in the stock game.
+**NTL** between ENEMY and LASER includes units without a faction. Click to toggle it, right-click to isolate one faction, or use Reset Filter to include all three again.
+
+**CLEAR STALE** in the title bar deselects outdated enemy tracks at least 35 seconds old. It leaves the filters alone. NuclearTrackAge is optional. If installed, its live age and accuracy settings apply. Update both DLLs together if you have the older TrackAge build with its own button.
 
 Without an aircraft the box selects units on the map in the same way a click does. With friendly vehicles or ships selected, a right click on the map sends them there, as in the stock game.
 
@@ -72,7 +74,7 @@ This mod is a fork of **Map Mouse Select (& more)** by **Kerbiter** ([Metadorius
 
 The fork started on 2026-11-10 with these changes:
 
-- The fork first targeted 0.34.6. Version 0.5.0 targets 0.35 and leaves the Target List filter buttons as the game supplies them.
+- The fork first targeted 0.34.6. Version 0.5.0 targets 0.35.
 - Features that are not about selecting on the map are gone: the frame rate limit for an unfocused game, the key to leave a parked aircraft, icons for destroyed buildings, the three extra target keys, the "stick" way to scroll the map, the move cursor, and the camera wheel fix.
 - The map is dragged with the right button, and a right click keeps its stock order. The original used the middle button and moved the camera jump to a double left click.
 - Since 0.4.0 it has its own name and plugin ID (`com.scramd.nuclearboxselect`), so it can sit in the mod registry beside the original.

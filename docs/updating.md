@@ -4,6 +4,8 @@ A build verifies direct API references. Static member/IL checks verify named tar
 
 ## Inspect and build
 
+Check the 0.35 DisplayPanel hierarchy and faction slot above GND. On first open, Reset should be grey and the header action should leave every list row available. Right-click each faction in turn, then reset. Check both clicks and boxes, spectator mode and HUD follow. Clear a mix of fresh, stale, friendly and untracked targets with and without NuclearTrackAge, then repeat after changing its thresholds. Clear all and reopen the map to check for duplicate controls.
+
 1. Supply client Managed assemblies and BepInEx 5 references from the game to inspect. Keep assemblies, decompiled source and assets outside the repository.
 2. Build with the README command and `-p:DeployToPlugins=false`. Do not use the inherited launch task for inspection.
 3. Run the read-only metadata/IL check:
