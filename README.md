@@ -33,7 +33,7 @@ A box picks the same units a click could pick:
 
 **NTL** between ENEMY and LASER includes units without a faction. Click to toggle it, right-click to isolate one faction, or use Reset Filter to include all three again.
 
-**CLEAR STALE** in the title bar deselects outdated enemy tracks at least 35 seconds old. It leaves the filters alone. NuclearTrackAge is optional. If installed, its live age and accuracy settings apply. Update both DLLs together if you have the older TrackAge build with its own button.
+**CLEAR STALE** in the title bar captures the rows marked STALE when you press it. Release on the button to deselect those rows. The button shows the number cleared or tells you when none were stale. Filters stay as they were. Without NuclearTrackAge, the button clears outdated enemy tracks at least 35 seconds old. If you hide the labels, your TrackAge thresholds still apply.
 
 Without an aircraft the box selects units on the map in the same way a click does. With friendly vehicles or ships selected, a right click on the map sends them there, as in the stock game.
 

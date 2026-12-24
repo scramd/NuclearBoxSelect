@@ -4,6 +4,8 @@ A build verifies direct API references. Static member/IL checks verify named tar
 
 ## Inspect and build
 
+For CLEAR STALE, press with a mix of STALE, AGE and fresh rows. Refresh tracking before release. Only the rows marked STALE on press should disappear, including any selected solely on the map. Check that release outside cancels, a repeated click reports no stale rows, and a row removed and reselected during the press survives. Repeat with labels hidden and without TrackAge.
+
 Check the 0.35 DisplayPanel hierarchy and faction slot above GND. On first open, Reset should be grey and the header action should leave every list row available. Right-click each faction in turn, then reset. Check both clicks and boxes, spectator mode and HUD follow. Clear a mix of fresh, stale, friendly and untracked targets with and without NuclearTrackAge, then repeat after changing its thresholds. Clear all and reopen the map to check for duplicate controls.
 
 1. Supply client Managed assemblies and BepInEx 5 references from the game to inspect. Keep assemblies, decompiled source and assets outside the repository.

@@ -24,7 +24,7 @@ Settings live in `BepInEx/config/com.scramd.nuclearboxselect.cfg` (taken over on
 | Visual | `OverlaySortingOrder` | `32000` | Order for the mod's screen overlay canvas, read only when created. Restart to change an existing overlay. |
 | Diagnostics | `VerboseLogging` | `true` | Selection, input and navigation details. Startup patch errors still log when false. |
 
-NTL starts enabled alongside FRIENDLY and ENEMY. An old `[Target list] FilterNeutral` line has no effect. CLEAR STALE uses the larger of NuclearTrackAge's minimum age and stale threshold, and honours Show Only Outdated Tracks with the list's 100 m accuracy check. Without NuclearTrackAge it requires outdated tracking data at least 35 seconds old.
+NTL starts enabled alongside FRIENDLY and ENEMY. An old `[Target list] FilterNeutral` line has no effect. CLEAR STALE captures the displayed STALE rows on press. With labels hidden it uses the larger of NuclearTrackAge's minimum age and stale threshold, and honours Show Only Outdated Tracks with the list's 100 m accuracy check. Without NuclearTrackAge it requires outdated tracking data at least 35 seconds old.
 
 
 Old configuration files can retain orphaned entries for removed features. The plugin no longer binds or reads them. No migration deletes those saved values or native saved input maps.

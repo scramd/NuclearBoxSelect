@@ -25,7 +25,7 @@ Method $game CombatHUD RemoveAircraft ''
 Method $game TargetListSelector CheckExclusions 'Unit u' 'System.Boolean'
 Method $game TargetListSelector Start ''
 Method $game TargetListSelector_ToggleButton CheckFactions 'Unit u' 'System.Boolean'
-Method $game TargetListSelector ForceDeselect 'Unit unit'
+Method $game TargetListSelector RemoveItem 'Unit u'
 Method $game TargetListSelector SetOnlyItem 'TargetListSelector_ToggleButton item'
 Method $game TargetListSelector ResetFilters ''
 foreach ($field in @(
@@ -33,6 +33,7 @@ foreach ($field in @(
     @('DynamicMap','onMapChanged','System.Action'),
     @('TargetListSelector','listItems','System.Collections.Generic.List`1<TargetListSelector_UnitItem>'),
     @('TargetListSelector','clearColor','UnityEngine.Color'),
+    @('TargetListSelector_UnitItem','unitDist','TMPro.TextMeshProUGUI'),
     @('TargetListSelector_ToggleButton','context','TargetListSelector_ToggleButton/ButtonContext')
 )) {
     $member = $game.MainModule.GetType($field[0]).Fields | Where-Object Name -eq $field[1]
