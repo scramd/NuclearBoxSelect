@@ -227,10 +227,8 @@ namespace MapMouseSelect
             Log.LogInfo(
                 "Patches: MapControls prefixes=" + (info != null ? info.Prefixes.Count : -1)
                 + ", transpilers=" + (info != null ? info.Transpilers.Count : -1)
-                + ", pan call sites rewritten=" + DynamicMapMapControlsPatch.PanReplacements
+                + ", direct mouse pan, legacy gates suppressed=" + DynamicMapMapControlsPatch.PanReplacements
                 + ", waypoint call sites rewritten=" + DynamicMapMapControlsPatch.OrderReplacements
-                + ", pan factor call sites=" + MapPanProportionPatch.CallSites
-                + ", pan axis call sites=" + MapPanProportionPatch.AxisSites
                 + " | Update prefixes=" + (updateInfo != null ? updateInfo.Prefixes.Count : -1)
                 + " | icon click prefixes=" + (iconClickInfo != null ? iconClickInfo.Prefixes.Count : -1)
                 + " | deselect prefixes=" + deselectInfo

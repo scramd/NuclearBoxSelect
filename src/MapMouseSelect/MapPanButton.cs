@@ -13,13 +13,7 @@ namespace MapMouseSelect
 
     internal static class PanButtonCompat
     {
-        /// <summary>Stands in for the hardcoded <c>Input.GetMouseButton(0)</c> in <c>DynamicMap.MapControls</c>,
-        /// the only <c>GetMouseButton</c> call there – swapping this one moves panning alone.</summary>
-        internal static bool GetMouseButton(int vanillaButtonIndex)
-        {
-            var button = Plugin.PanButton != null ? (int)Plugin.PanButton.Value : vanillaButtonIndex;
-            return Input.GetMouseButton(button);
-        }
+        internal static bool IsHeld() => Input.GetMouseButton((int)Plugin.PanButton.Value);
 
         /// <summary>Stands in for <c>Input.GetMouseButtonDown(1)</c> in <c>DynamicMap.MapControls</c>, the
         /// waypoint order. While the map is dragged with that button, the order waits for a click without a drag,

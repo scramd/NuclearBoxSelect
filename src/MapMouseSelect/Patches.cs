@@ -191,63 +191,43 @@ namespace MapMouseSelect
         /// <summary>Number of waypoint-order call sites the transpiler rewrote. -1 means it never ran.</summary>
         internal static int OrderReplacements { get; private set; } = -1;
 
-        /// <summary>Skipping vanilla controls while the marquee owns the mouse holds off the click-select and
-        /// the left-drag map panning for the duration of the drag.</summary>
         [HarmonyPrefix]
-        private static bool Prefix()
+        private static bool Prefix(DynamicMap __instance, ref Vector2 ___positionOffset, System.Action ___onMapChanged)
         {
-            return !Marquee.OwnsMouse;
+            if (Marquee.OwnsMouse) return false;
+            MapDrag.Apply(__instance, ref ___positionOffset, ___onMapChanged);
+            return true;
         }
-        /// <summary>Moves map panning off the hardcoded left mouse button, and lets the waypoint order on the
-        /// right button tell a click from a drag. The pan gate is the only Input.GetMouseButton call in
-        /// MapControls and the waypoint order the only Input.GetMouseButtonDown call, so exactly one site of each
-        /// must match.</summary>
+
+        // Older builds also pan on a held left button. Suppress only that legacy read,
+        // otherwise the movement would be applied twice with PanButton=Left.
+        private static bool SuppressLegacyDrag(int button) => false;
+
         [HarmonyTranspiler]
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
-            var original = AccessTools.Method(typeof(Input), nameof(Input.GetMouseButton), new[] { typeof(int) });
-            var replacement = AccessTools.Method(typeof(PanButtonCompat), nameof(PanButtonCompat.GetMouseButton));
-            var originalDown = AccessTools.Method(typeof(Input), nameof(Input.GetMouseButtonDown), new[] { typeof(int) });
-            var replacementDown = AccessTools.Method(typeof(PanButtonCompat), nameof(PanButtonCompat.GetMouseButtonDown));
-
-            var patched = 0;
-            var orders = 0;
-            var result = new List<CodeInstruction>();
-
-            foreach (var instruction in instructions)
+            var held = AccessTools.Method(typeof(Input), nameof(Input.GetMouseButton), new[] { typeof(int) });
+            var down = AccessTools.Method(typeof(Input), nameof(Input.GetMouseButtonDown), new[] { typeof(int) });
+            var code = new List<CodeInstruction>(instructions);
+            PanReplacements = 0;
+            OrderReplacements = 0;
+            for (int i = 1; i < code.Count; i++)
             {
-                if (original != null && replacement != null && instruction.Calls(original))
+                if (code[i - 1].LoadsConstant(0) && code[i].Calls(held))
                 {
-                    instruction.operand = replacement;
-                    patched++;
+                    code[i].operand = AccessTools.Method(typeof(DynamicMapMapControlsPatch), nameof(SuppressLegacyDrag));
+                    PanReplacements++;
                 }
-                else if (originalDown != null && replacementDown != null && instruction.Calls(originalDown))
+                else if (code[i - 1].LoadsConstant(1) && code[i].Calls(down))
                 {
-                    instruction.operand = replacementDown;
-                    orders++;
+                    code[i].operand = AccessTools.Method(typeof(PanButtonCompat), nameof(PanButtonCompat.GetMouseButtonDown));
+                    OrderReplacements++;
                 }
-                result.Add(instruction);
             }
 
-            PanReplacements = patched;
-            OrderReplacements = orders;
-
-            if (orders != 1)
-            {
-                Plugin.Log.LogWarning(
-                    "Expected exactly one waypoint GetMouseButtonDown call in DynamicMap.MapControls but found "
-                    + orders + ". A map drag with the right button may also set a waypoint. The game may have changed.");
-            }
-
-            if (patched != 1)
-            {
-                Plugin.Log.LogWarning(
-                    "Expected exactly one map-pan GetMouseButton call in DynamicMap.MapControls but found "
-                    + patched + ". The PanButton setting will have no effect. The game may have changed.");
-            }
-
-            return result;
+            if (OrderReplacements != 1)
+                Plugin.Log.LogWarning("Expected one right-click waypoint read in MapControls, found " + OrderReplacements);
+            return code;
         }
     }
-
 }

@@ -1,66 +1,36 @@
 using System;
-using System.Collections.Generic;
-using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
-using NuclearOption.MissionEditorScripts;
-using Rewired;
 using UnityEngine;
 
 namespace MapMouseSelect
 {
-    /// <summary>Mouse pan conversion used by MapPanProportionPatch.</summary>
-    internal static class VanillaFixes
+    internal static class MapDrag
     {
-
-        /// <summary>
-        /// The pan offset one pixel of cursor movement is worth, replacing the frame time vanilla scales the drag by.
-        /// Vanilla adds axis * 150 * min(frame time, 0.03) / zoom per frame, treating a mouse delta as a rate, and the
-        /// patch turns the 150 into 1. The image sits at offset * lossyScale, and the zoom divides out after this
-        /// returns, so a pixel is zoom / lossyScale of offset, scaled by Behavior.MapPanSpeed (1 is one for one).
-        /// </summary>
-        internal static float PanStep(float frameTerm)
+        // The game places the image at -positionOffset * scale. Apply cursor displacement
+        // before MapControls computes follow, clamps the edges and positions the image.
+        internal static void Apply(DynamicMap map, ref Vector2 offset, Action changed)
         {
-            var vanilla = 150f * frameTerm;
+            if (!PanButtonCompat.IsHeld() || map.mapImage == null) return;
 
-            if (!Plugin.MapPanFix.Value)
+            Vector2 delta;
+            if (Plugin.MapPanFix.Value)
             {
-                return vanilla;
+                var scale = map.mapImage.transform.lossyScale.x;
+                if (scale <= 0f) return;
+                delta = -CursorStep(map) * (Plugin.MapPanSpeed.Value / scale);
+            }
+            else
+            {
+                // Preserve the original Rewired sensitivity for players who opted out of pixel tracking.
+                var player = GameManager.playerInput;
+                if (player == null || map.mapScaleCenter == null) return;
+                var step = 150f * Mathf.Min(Time.unscaledDeltaTime, 0.03f) / map.mapScaleCenter.localScale.x;
+                delta = new Vector2(-player.GetAxis("Pan View"), player.GetAxis("Tilt View")) * step;
             }
 
-            var map = SceneSingleton<DynamicMap>.i;
-            if (map == null || map.mapImage == null || map.mapScaleCenter == null)
-            {
-                return vanilla;
-            }
-
-            var zoom = map.mapScaleCenter.localScale.x;
-            var drawn = map.mapImage.transform.lossyScale.x;
-            if (zoom <= 0f || drawn <= 0f)
-            {
-                return vanilla;
-            }
-
-            return Plugin.MapPanSpeed.Value * zoom / drawn;
-        }
-
-        /// <summary>
-        /// The map drag's mouse axis, replaced with what the drag asked the map to do this frame – the cursor's own
-        /// movement. Rewired's value is in its own units and lands on
-        /// Rewired's update rather than the rendered frame, so a pan built from it arrives in bursts. Tilt View
-        /// arrives already inverted, which is why the game negates only Pan View.
-        /// </summary>
-        internal static float PanAxis(float value, string axis)
-        {
-            if (!Plugin.MapPanFix.Value)
-            {
-                return value;
-            }
-
-            var horizontal = axis != "Tilt View";
-            var step = CursorStep();
-
-            return horizontal ? step.x : -step.y;
+            if (delta == Vector2.zero) return;
+            offset += delta;
+            changed?.Invoke();
         }
 
         /// <summary>Pan report throttle, the frame it was last measured on, and the totals it reports.</summary>
@@ -80,7 +50,7 @@ namespace MapMouseSelect
         /// everywhere the cursor has been – the first frame of a drag, and the first after the map closed or the
         /// camera jumped, are not movement this drag asked for.
         /// </summary>
-        private static Vector2 CursorStep()
+        private static Vector2 CursorStep(DynamicMap map)
         {
             var cursor = Input.mousePosition;
 
@@ -89,8 +59,7 @@ namespace MapMouseSelect
                 return _cursorStep;
             }
 
-            var map = SceneSingleton<DynamicMap>.i;
-            var position = map != null && map.mapImage != null ? map.mapImage.transform.position : _mapImage;
+            var position = map.mapImage.transform.position;
 
             var continuing = _panFrame >= 0 && Time.frameCount == _panFrame + 1;
 
@@ -185,110 +154,6 @@ namespace MapMouseSelect
             {
                 cleared();
             }
-        }
-    }
-
-    /// <summary>
-    /// Makes the map follow the cursor while it is dragged. DynamicMap.MapControls scales the pan by the frame time,
-    /// on a formula written for the keyboard axes just above, which are a rate – a mouse axis is a displacement, so
-    /// the same drag moves the map further the slower the game runs and further than the cursor at any frame rate.
-    /// Dropping the frame time alone is not enough, because the divisor is the map scale center's scale while
-    /// SetZoomLevel keeps the image's world scale different as it moves it between parents.
-    /// </summary>
-    [HarmonyPatch(typeof(DynamicMap), "MapControls")]
-    internal static class MapPanProportionPatch
-    {
-        /// <summary>Frame-time call sites replaced, or -1 when the transpiler never ran.</summary>
-        internal static int CallSites { get; private set; } = -1;
-
-        /// <summary>Mouse axis call sites replaced, or -1 when the transpiler never ran.</summary>
-        internal static int AxisSites { get; private set; } = -1;
-
-        [HarmonyTranspiler]
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-        {
-            var min = AccessTools.Method(typeof(Mathf), nameof(Mathf.Min), new[] { typeof(float), typeof(float) });
-            var unscaledDeltaTime = AccessTools.PropertyGetter(typeof(Time), nameof(Time.unscaledDeltaTime));
-            var step = AccessTools.Method(typeof(VanillaFixes), nameof(VanillaFixes.PanStep));
-            var axis = AccessTools.Method(typeof(VanillaFixes), nameof(VanillaFixes.PanAxis));
-
-            var list = new List<CodeInstruction>(instructions);
-            var patched = 0;
-            var axes = 0;
-
-            for (var i = 0; i < list.Count; i++)
-            {
-                // ldstr "Pan View", then callvirt GetAxis
-                var axisName = list[i].operand as string;
-                if (list[i].opcode == OpCodes.Ldstr
-                    && (axisName == "Pan View" || axisName == "Tilt View")
-                    && axis != null
-                    && i + 1 < list.Count
-                    && IsGetAxis(list[i + 1]))
-                {
-                    list.InsertRange(i + 2, new[]
-                    {
-                        new CodeInstruction(OpCodes.Ldstr, axisName),
-                        new CodeInstruction(OpCodes.Call, axis),
-                    });
-
-                    axes++;
-                    i += 2;
-                    continue;
-                }
-
-                // 150f * Mathf.Min(Time.unscaledDeltaTime, 0.03f)
-                if (min == null
-                    || step == null
-                    || i < 3
-                    || !list[i].Calls(min)
-                    || !IsConstant(list[i - 1], 0.03f)
-                    || unscaledDeltaTime == null
-                    || !list[i - 2].Calls(unscaledDeltaTime)
-                    || !IsConstant(list[i - 3], 150f))
-                {
-                    continue;
-                }
-
-                list[i - 3] = new CodeInstruction(OpCodes.Ldc_R4, 1f);
-                list.Insert(i + 1, new CodeInstruction(OpCodes.Call, step));
-                patched++;
-                i++;
-            }
-
-            CallSites = patched;
-            AxisSites = axes;
-
-            if (patched != 1)
-            {
-                Plugin.Log.LogWarning(
-                    "Expected exactly one frame-time pan factor in DynamicMap.MapControls but found " + patched
-                    + ". The map will go on outrunning the cursor while panning.");
-            }
-
-            if (axes != 2)
-            {
-                Plugin.Log.LogWarning(
-                    "Expected the two mouse axes in DynamicMap.MapControls but found " + axes + ". The map will go on"
-                    + " panning in bursts while one of them is dragged.");
-            }
-
-            return list;
-        }
-
-        /// <summary>Whether this instruction reads one of the game's Rewired axes.</summary>
-        private static bool IsGetAxis(CodeInstruction instruction)
-        {
-            return (instruction.opcode == OpCodes.Call || instruction.opcode == OpCodes.Callvirt)
-                && instruction.operand is MethodInfo method
-                && method.Name == "GetAxis"
-                && method.GetParameters().Length == 1
-                && method.GetParameters()[0].ParameterType == typeof(string);
-        }
-
-        private static bool IsConstant(CodeInstruction instruction, float value)
-        {
-            return instruction.opcode == OpCodes.Ldc_R4 && instruction.operand is float number && number == value;
         }
     }
 

@@ -10,8 +10,8 @@ The current code combines two input systems: one BepInEx KeyboardShortcut and ra
 | `VanillaCalls.ShiftHeld` | Both Unity Shift keys; used by marquee and click routing. |
 | `MapIconPointerClickPatch` | EventSystem left button and press position, Unity current pointer, native drag threshold. |
 | `UnitMapIconClickPatch` | Mouse versus Controller ClickSource, Shift and cursor-in-map. It does not implement Ctrl-click removal. |
-| `PanButtonCompat.GetMouseButton` | Configured Unity Left/Right/Middle held button; replaces the stock pan gate. |
-| `VanillaFixes.PanAxis`, `CursorStep` | Stock Rewired Pan View/Tilt View axis values, raw mouse position, frame time, drag threshold. |
+| `PanButtonCompat.IsHeld` | Configured Unity Left/Right/Middle held button; drives the MapControls prefix. |
+| `MapDrag.Apply`, `CursorStep` | Stock Rewired Pan View/Tilt View axis values, raw mouse position, frame time, drag threshold. |
 | `PanClick.ClickedThisFrame` | Pan button down and up, pointer and drag threshold. Reports a press and release without a drag, once per frame. Used by the waypoint order in `MapControls` and by `CameraJump.Tick`. |
 | `CameraJump.HoldJumpButtonOff` | Looks up native Jump Map; disables mouse mappings whose element name matches the pan button. Restores held-off mappings when map closes. |
 | `ModifierGuard`, `BindingBlocker` | Parses configured Unity modifier keys; reads the marquee shortcut's MainKey; disables bare-key Rewired elements on enabled keyboard maps while expanded. It does not disable declared modifier combinations. |

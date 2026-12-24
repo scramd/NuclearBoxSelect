@@ -27,7 +27,7 @@ A postfix on `MapIcon.SelectIcon` restores raycasting for unit icons. It does no
 
 ## Supporting systems
 
-`ModHost.Update` suppresses bare modifier bindings, and turns a pan-button click into the camera jump. `PanClick` tells a click of the drag button from a drag, for the waypoint order and the camera jump. Native map pan remains in `MapControls`, changed by two transpilers. The Target List pane and `CheckExclusions` are unpatched; the marquee and click guards only read `CheckExclusions`.
+`ModHost.Update` suppresses bare modifier bindings, and turns a pan-button click into the camera jump. `PanClick` tells a click of the drag button from a drag, for the waypoint order and the camera jump. The `MapControls` prefix applies drag displacement directly to `positionOffset` before native follow, clamping and placement. A transpiler suppresses the legacy left-button pan when present and defers the waypoint order to right-button release. Box selection and click guards respect `CheckExclusions`, including NTL.
 
 `Plugin.ApplyPatches` processes patch classes separately and logs failures. This lets unrelated classes apply after a failure; it can also leave a partly active mod. `ReportPatchState` reports patch totals, including other owners' patches, and transpiler match counts. Counts alone do not prove that a hook executes correctly.
 

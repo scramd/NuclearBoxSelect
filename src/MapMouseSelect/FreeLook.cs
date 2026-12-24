@@ -23,7 +23,7 @@ namespace MapMouseSelect
             return held
                 && !(Plugin.SuppressFreeLookWhileDragging.Value
                     && DynamicMap.mapMaximized
-                    && PanButtonCompat.GetMouseButton(0));
+                    && PanButtonCompat.IsHeld());
         }
 
         internal static IEnumerable<CodeInstruction> Apply(IEnumerable<CodeInstruction> instructions, string method)

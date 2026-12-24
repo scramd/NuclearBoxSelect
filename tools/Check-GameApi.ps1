@@ -29,6 +29,8 @@ Method $game TargetListSelector ForceDeselect 'Unit unit'
 Method $game TargetListSelector SetOnlyItem 'TargetListSelector_ToggleButton item'
 Method $game TargetListSelector ResetFilters ''
 foreach ($field in @(
+    @('DynamicMap','positionOffset','UnityEngine.Vector2'),
+    @('DynamicMap','onMapChanged','System.Action'),
     @('TargetListSelector','listItems','System.Collections.Generic.List`1<TargetListSelector_UnitItem>'),
     @('TargetListSelector','clearColor','UnityEngine.Color'),
     @('TargetListSelector_ToggleButton','context','TargetListSelector_ToggleButton/ButtonContext')
@@ -42,15 +44,12 @@ foreach ($item in @(@($game,'DynamicMap','onAllDeselected'),@($game,'CombatHUD',
     Write-Output "Field OK: $($item[1]).$($item[2]): $($f.FieldType.FullName)"
 }
 $il = ($game.MainModule.GetType('DynamicMap').Methods | Where-Object Name -eq MapControls).Body.Instructions
-$mouse = @($il | Where-Object { $_.Operand -is [Mono.Cecil.MethodReference] -and $_.Operand.FullName -eq 'System.Boolean UnityEngine.Input::GetMouseButton(System.Int32)' }).Count
-$axes = 0; $factors = 0; $leftGate = 0; $rightDown = 0
+$leftGate = 0; $rightDown = 0
 for ($i = 0; $i -lt $il.Count; $i++) {
     if ($i -gt 0 -and $il[$i].Operand -is [Mono.Cecil.MethodReference] -and $il[$i].Operand.FullName -eq 'System.Boolean UnityEngine.Input::GetMouseButton(System.Int32)' -and $il[$i-1].OpCode.Name -eq 'ldc.i4.0') { $leftGate++ }
     if ($i -gt 0 -and $il[$i].Operand -is [Mono.Cecil.MethodReference] -and $il[$i].Operand.FullName -eq 'System.Boolean UnityEngine.Input::GetMouseButtonDown(System.Int32)') { if ($il[$i-1].OpCode.Name -eq 'ldc.i4.1') { $rightDown++ } else { $rightDown += 100 } }
-    if ($il[$i].OpCode.Name -eq 'ldstr' -and $il[$i].Operand -in @('Pan View','Tilt View') -and $il[$i+1].Operand.FullName -eq 'System.Single Rewired.Player::GetAxis(System.String)') { $axes++ }
-    if ($i -ge 3 -and $il[$i].Operand -is [Mono.Cecil.MethodReference] -and $il[$i].Operand.FullName -eq 'System.Single UnityEngine.Mathf::Min(System.Single,System.Single)' -and $il[$i-1].OpCode.Name -eq 'ldc.r4' -and [math]::Abs($il[$i-1].Operand - 0.03) -lt 0.000001 -and $il[$i-2].Operand.FullName -eq 'System.Single UnityEngine.Time::get_unscaledDeltaTime()' -and $il[$i-3].Operand -eq 150) { $factors++ }
 }
-if ($mouse -ne 1 -or $leftGate -ne 1 -or $rightDown -ne 1 -or $axes -ne 2 -or $factors -ne 1) { throw "IL mismatch: mouse=$mouse leftGate=$leftGate rightDown=$rightDown axes=$axes factors=$factors" }
+if ($leftGate -gt 1 -or $rightDown -ne 1) { throw "IL mismatch: legacy left gates=$leftGate rightDown=$rightDown" }
 foreach ($pair in @(@('CameraCockpitState','UpdateState'),@('CameraFreeState','UpdateState'),@('CameraControlledState','UpdateState'),@('CameraSelectionState','MoveCamera'))) {
     $cm = @($game.MainModule.GetType($pair[0]).Methods | Where-Object Name -eq $pair[1]); if ($cm.Count -ne 1) { throw "Expected unique $($pair[0]).$($pair[1])" }
     $cil = $cm[0].Body.Instructions; $look = 0
@@ -58,4 +57,4 @@ foreach ($pair in @(@('CameraCockpitState','UpdateState'),@('CameraFreeState','U
     if ($look -ne 1) { throw "IL mismatch: $($pair[0]).$($pair[1]) Free Look reads=$look" }
     Write-Output "IL pattern OK: one Free Look read in $($pair[0]).$($pair[1])"
 }
-Write-Output 'IL patterns OK: one pan gate, one right-button waypoint read, two mouse axes, one pan factor. This does not run Harmony or the game.'
+Write-Output 'IL patterns OK: optional legacy left drag, one right-button waypoint read. This does not run Harmony or the game.'
