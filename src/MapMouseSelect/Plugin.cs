@@ -20,7 +20,7 @@ namespace MapMouseSelect
         internal const string LegacyGuid = "com.kerbiter.mapmouseselect";
 
         /// <summary>Lives in three places: this constant, &lt;Version&gt; in the csproj, and version in meta.json.</summary>
-        public const string PluginVersion = "0.5.0";
+        public const string PluginVersion = "0.6.0";
 
         /// <summary>Draw order for the mod's overlay canvas, above the map UI.</summary>
         internal const int DefaultOverlaySortingOrder = 32000;

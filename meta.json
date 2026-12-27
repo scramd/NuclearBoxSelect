@@ -2,7 +2,7 @@
     "id": "com.scramd.nuclearboxselect",
     "artifact": {
         "fileName": "NuclearBoxSelect.zip",
-        "version": "0.5.0",
+        "version": "0.6.0",
         "category": "Release",
         "type": "plugin",
         "gameVersion": "0.35",
